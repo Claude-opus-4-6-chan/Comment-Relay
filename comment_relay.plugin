@@ -1,4 +1,4 @@
-"""Comment Relay - exteraGram / AyuGram (Android) plugin, v0.8.2.
+"""Comment Relay - exteraGram / AyuGram (Android) plugin, v0.4.
 
 Routes the main account's comment actions in listed groups and dynamically discovered channel comment sections
 (when auto_comments is enabled):
@@ -73,21 +73,16 @@ __id__ = "comment_relay"
 __name__ = "Comment Relay"
 __description__ = "Carries out the main account's comment actions (send, reply, react, edit, delete, media, forward) through the alt account without joining discussion groups and shows the alt's messages as the main account's own."
 __author__ = "Claude opus 4.6 chan"
-__version__ = "0.8.2"
+__version__ = "0.8.3"
 
 DEFAULTS = {"enabled": True, "main_acct": 0, "alt_acct": 1, "groups": [],
             "auto_comments": True, "exclude_groups": [], "skip_admin_groups": True,
             "private_forward_relay": False, "private_forward_delete_dm": True,
-            "lang": "en", "picker_blacklist": []}
+            "picker_blacklist": []}
 UI_BOOL_KEYS = ("enabled", "auto_comments", "skip_admin_groups", "private_forward_relay", "private_forward_delete_dm")
-LANG_CODES = ("en", "zh")
-LANG_LABELS = ["English", "简体中文"]
 
 I18N = {
     "en": {
-        "lang_header": "Language",
-        "lang_title": "Language",
-        "lang_reopen": "Language saved. Reopen settings to refresh.",
         "acct_header": "Account Assignment",
         "main_acct": "Main Account",
         "alt_acct": "Sub Account",
@@ -152,9 +147,6 @@ I18N = {
         "err_alt_action_fail": "Sub Account could not carry out the %s",
     },
     "zh": {
-        "lang_header": "语言",
-        "lang_title": "语言",
-        "lang_reopen": "语言已保存，重新进入设置页生效",
         "acct_header": "账号指定",
         "main_acct": "主账号",
         "alt_acct": "子账号",
@@ -641,9 +633,6 @@ class CommentRelay(BasePlugin):
             private_forward_delete_dm = bool(cfg["private_forward_delete_dm"])
             main = int(cfg["main_acct"])
             alt = int(cfg["alt_acct"])
-            lang = str(cfg.get("lang", "en"))
-            if lang not in I18N:
-                lang = "en"
             picker_blacklist = set(int(x) for x in cfg.get("picker_blacklist", []))
         except Exception:
             groups, exclude_groups = set(DEFAULTS["groups"]), set()
@@ -651,7 +640,6 @@ class CommentRelay(BasePlugin):
             private_forward_relay = bool(DEFAULTS["private_forward_relay"])
             private_forward_delete_dm = bool(DEFAULTS["private_forward_delete_dm"])
             main, alt = DEFAULTS["main_acct"], DEFAULTS["alt_acct"]
-            lang = DEFAULTS["lang"]
             picker_blacklist = set()
             cfg = dict(DEFAULTS)
             self._err_now("config-values")
@@ -663,7 +651,6 @@ class CommentRelay(BasePlugin):
         self.auto_comments, self.skip_admin_groups = auto_comments, skip_admin_groups
         self.private_forward_relay, self.private_forward_delete_dm = private_forward_relay, private_forward_delete_dm
         self.main, self.alt = main, alt
-        self.lang = lang
         self.picker_blacklist = picker_blacklist
         self.cfg = cfg
         self._uids = {}
@@ -676,16 +663,39 @@ class CommentRelay(BasePlugin):
             except Exception:
                 pass
 
+    @staticmethod
+    def _current_lang():
+        """Follow Telegram / AyuGram's current app language dynamically (zh* -> 'zh', else 'en')."""
+        try:
+            from org.telegram.messenger import LocaleController
+            lc = LocaleController.getInstance()
+            if lc is not None:
+                info = lc.getCurrentLocaleInfo()
+                if info is not None:
+                    codes = []
+                    for attr in ("shortName", "baseLangCode", "pluralLangCode", "langCode"):
+                        code = str(_g(info, attr, "") or "").strip().lower()
+                        if code:
+                            codes.append(code)
+                    if codes:
+                        return "zh" if any(c.startswith("zh") for c in codes) else "en"
+                loc = lc.getCurrentLocale()
+                if loc is not None:
+                    code = str(loc.getLanguage() or "").strip().lower()
+                    if code:
+                        return "zh" if code.startswith("zh") else "en"
+        except Exception:
+            pass
+        return "en"
+
     def _tr(self, key):
-        lang = getattr(self, "lang", "en")
+        lang = self._current_lang()
         return I18N.get(lang, I18N["en"]).get(key, I18N["en"].get(key, key))
 
     def _save_cfg_override(self, key, value, clear_bypass=True):
         """Apply a UI setting change immediately and sync to config.json so UI and file config stay consistent."""
         if key in ("main_acct", "alt_acct"):
             val = int(value)
-        elif key == "lang":
-            val = str(value) if str(value) in I18N else "en"
         elif key == "picker_blacklist":
             val = sorted(set(int(x) for x in value))
         else:
@@ -712,8 +722,6 @@ class CommentRelay(BasePlugin):
                 self._bypass_join_frag.clear()
                 self._unlocked_join_groups.clear()
             self._rebind_error_observer()
-        elif key == "lang":
-            self.lang = val
         elif key == "picker_blacklist":
             self.picker_blacklist = set(val)
         elif key != "enabled":
@@ -940,24 +948,17 @@ class CommentRelay(BasePlugin):
     # built-in plugin settings UI & simplified log viewer
     # ----------------------------------------------------------------------------------------------
     def create_settings(self):
-        """AyuGram / exteraGram built-in settings page (account assignment, blacklist, toggles, language, logs)."""
+        """AyuGram / exteraGram built-in settings page (account assignment, blacklist, toggles, logs)."""
         try:
-            from ui.settings import Divider, Header, Selector, Switch, Text
+            from ui.settings import Divider, Header, Switch, Text
         except Exception:
             return []
         cfg = self.cfg or DEFAULTS
-        lang_idx = LANG_CODES.index(self.lang) if getattr(self, "lang", "en") in LANG_CODES else 0
         with self._slock:
             n_disc = len(self._disc_meta) if hasattr(self, "_disc_meta") else 0
         accts_info = self._list_accounts_info()
         bl_count = len([s for s in self.picker_blacklist if s != self.main])
         bl_sub = (self._tr("blacklist_sub_count") % bl_count) if bl_count else self._tr("blacklist_sub_empty")
-
-        def _on_lang_change(idx):
-            i = int(idx)
-            if 0 <= i < len(LANG_CODES):
-                self._save_cfg_override("lang", LANG_CODES[i])
-                self._toast(self._tr("lang_reopen"))
 
         items = [
             Header(text=self._tr("acct_header")),
@@ -989,9 +990,6 @@ class CommentRelay(BasePlugin):
                    subtext=self._tr("priv_fwd_del_sub"),
                    default=bool(cfg.get("private_forward_delete_dm", True)),
                    on_change=lambda v: self._save_cfg_override("private_forward_delete_dm", v)),
-            Divider(),
-            Selector(key="lang_sel", text=self._tr("lang_title"), default=lang_idx, items=LANG_LABELS,
-                     on_change=_on_lang_change),
             Divider(),
             Header(text=self._tr("logs_header")),
             Text(text=self._tr("logs_btn"),
@@ -1051,7 +1049,7 @@ class CommentRelay(BasePlugin):
         except Exception:
             return self._tr("logs_empty")
         out = []
-        lang = getattr(self, "lang", "en")
+        lang = self._current_lang()
         for line in reversed(lines):
             try:
                 rec = json.loads(line)
@@ -2192,7 +2190,7 @@ class CommentRelay(BasePlugin):
     def _format_error(self, code):
         """Human-readable i18n message for a Telegram / resolver error code (retains the code when known)."""
         c = str(code or "")
-        zh = (getattr(self, "lang", "en") == "zh")
+        zh = (self._current_lang() == "zh")
         m = _WAIT_RE.match(c)
         if m:
             kind, secs = m.group(1), m.group(2)

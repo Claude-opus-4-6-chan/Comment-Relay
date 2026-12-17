@@ -23,10 +23,10 @@ An **AyuGram / exteraGram (Android)** plugin that relays your main account's act
 - **Public & Optional Private Forwards**: Relays forwards from public channels/supergroups (with lazy resolution for unseen public channels). Optional relay for forwards from DMs, Saved Messages, and private groups (off by default, with optional auto-cleanup of the temporary DM hop).
 - **Native `SendAs` Quick-Switch**: Tap the native `SendAs` button at the bottom-left of the input bar to switch the active relay sub account (or switch directly to the main account) on the fly.
 - **Quick-Switch Blacklist**: Exclude specific logged-in accounts from the `SendAs` quick-switch picker.
-- **`join_to_send` Unlock & Join Confirmation**: Unlocks the comment input bar in `join_to_send` discussion groups and prompts a confirmation dialog before joining a group as the selected sub account.
+- **`join_to_send` Unlock & Join Confirmation**: Unlocks the comment input bar in `join_to_send` discussion groups when a sub account has joined; switching to the main account restores the native Join button with a confirmation dialog before joining.
 - **Auto-Skip Admin Groups**: Automatically bypasses relay and posts directly with the main account in groups where the main account is an admin.
 - **Auto-Detect Comment Sections**: Automatically detects public channel discussion sections without joining them, plus manual group allowlist / exclusion support.
-- **Multilingual UI**: Built-in English and Simplified Chinese (`简体中文`) settings UI.
+- **Native Language Sync**: Automatically follows Telegram / AyuGram's current app language (Simplified Chinese / English).
 
 ### Installation
 
@@ -58,10 +58,10 @@ An **AyuGram / exteraGram (Android)** plugin that relays your main account's act
 - **公开与可选私源转发**：支持转发公开频道/超级群消息（未浏览过的公开频道会自动延迟解析）；可选开启私聊 / 收藏夹 / 私密群消息转发（默认关闭，支持自动清理中转私聊记录）。
 - **左下角原生 `SendAs` 快捷切号**：直接点击输入框左下角原生 `SendAs` 按钮，即可快速切换当前代发小号或切回大号直发。
 - **快捷切号黑名单**：在设置中可将指定已登录账号加入黑名单，不出现在快捷切号列表中。
-- **`join_to_send` 输入框解锁与加群二次确认**：在需要加群才能发言的评论区解锁输入框，点击加群时弹出二次确认框，明确提示将以哪个小号身份加入。
+- **`join_to_send` 输入框解锁与加群二次确认**：在需要加群才能发言的评论区，只要有子账号已加群即解锁输入框；切回主账号时恢复原生「加入群聊」按钮，点击加群前弹出二次确认防误触。
 - **管理员群自动避让**：大号本身为管理员的群组自动跳过代发，直接由大号发送。
 - **自动识别评论区**：自动识别公开频道关联讨论区并无加群代发，同时支持手动配置白名单与排除群组。
-- **多语言界面**：内置 **English** 与 **简体中文** 设置界面。
+- **跟随客户端语言**：自动跟随 Telegram / AyuGram 全局语言切换（简体中文 / English），无需单独设置。
 
 ### 安装与使用
 
