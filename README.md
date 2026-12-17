@@ -10,6 +10,13 @@ An **AyuGram / exteraGram (Android)** plugin that relays your main account's act
 
 ## English
 
+> [!NOTE]
+> **LLM Disclaimer**
+>
+> All code in this project is 100% AI-generated. The maintainer may keep the project usable, but cannot guarantee code quality. The maintainer may also answer user questions with 100% copy-pasted replies; this is normal, please be aware.
+>
+> The maintainer only handles the ideas and real-device testing, and cannot explain the code or architecture beyond that. Please keep this in mind before using!
+
 ### Features
 
 - **Full Comment Actions**: Relay text messages, replies, photos, videos, files, stickers, reactions, message edits, and deletions seamlessly through your selected sub account.
@@ -33,6 +40,13 @@ An **AyuGram / exteraGram (Android)** plugin that relays your main account's act
 ---
 
 ## 简体中文
+
+> [!NOTE]
+> **LLM Disclaimer**
+>
+> 本项目的全部代码 100% 由 AI 生成，维护者可能会保证项目的易用性，但无法保证代码质量。维护者也有可能使用 100% 复制粘贴的形式回答用户的问题，这是正常现象，还请知悉。
+>
+> 维护者负责的是想法和实机测试，除此之外没有能力解释代码和架构，使用前请悉知！
 
 一个适用于 **AyuGram / exteraGram（Android）** 的插件：在频道评论区和目标讨论群中，自动通过小号代发大号的评论操作（公开讨论群无需加群），并在大号界面中将小号发出的消息和表情回应渲染为大号自己的消息，提供接近原生的评论体验。
 
